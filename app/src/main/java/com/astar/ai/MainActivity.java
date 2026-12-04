@@ -85,7 +85,28 @@ public class MainActivity extends Activity {
         root.addView(bottom);
 
         setContentView(root);
+Button floating = new Button(this);
+floating.setText("Start Floating Icon");
+
+root.addView(floating);
+
+floating.setOnClickListener(v -> {
+    if (android.os.Build.VERSION.SDK_INT >= 23 &&
+            !android.provider.Settings.canDrawOverlays(this)) {
+
+        Intent permissionIntent = new Intent(
+                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                android.net.Uri.parse("package:" + getPackageName())
+        );
+
+        startActivity(permissionIntent);
+
+    } else {
+        Intent serviceIntent = new Intent(this, FloatingService.class);
+        startService(serviceIntent);
+        Toast.makeText(this, "AI ASTAR Floating Started", Toast.LENGTH_SHORT).show();
     }
+});    }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
