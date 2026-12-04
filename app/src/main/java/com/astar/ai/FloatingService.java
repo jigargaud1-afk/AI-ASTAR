@@ -53,11 +53,47 @@ public class FloatingService extends Service {
         params.x = 30;
         params.y = 250;
 
-        floatingButton.setOnClickListener(v -> {
-            Intent intent = new Intent(this, MainActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-        });
+        floatingButton.setOnTouchListener(new android.view.View.OnTouchListener() {
+    private int initialX, initialY;
+    private float initialTouchX, initialTouchY;
+    private boolean moved;
+
+    @Override
+    public boolean onTouch(android.view.View view, MotionEvent event) {
+        switch (event.getAction()) {
+
+            case MotionEvent.ACTION_DOWN:
+                initialX = params.x;
+                initialY = params.y;
+                initialTouchX = event.getRawX();
+                initialTouchY = event.getRawY();
+                moved = false;
+                return true;
+
+            case MotionEvent.ACTION_MOVE:
+                float dx = event.getRawX() - initialTouchX;
+                float dy = event.getRawY() - initialTouchY;
+
+                if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+                    moved = true;
+                }
+
+                params.x = initialX + (int) dx;
+                params.y = initialY + (int) dy;
+                windowManager.updateViewLayout(floatingButton, params);
+                return true;
+
+            case MotionEvent.ACTION_UP:
+                if (!moved) {
+                    Intent intent = new Intent(FloatingService.this, MainActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                }
+                return true;
+        }
+        return false;
+    }
+});
 
         floatingButton.setOnTouchListener(new android.view.View.OnTouchListener() {
             private int initialX, initialY;
